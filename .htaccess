@@ -1,0 +1,5 @@
+Require local
+Options -Indexes
+DirectoryIndex xampp.php
+RewriteEngine On
+RewriteRule ^(?!public/|xampp\.php$|$) - [F]

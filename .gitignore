@@ -1,0 +1,10 @@
+.localdb/
+.read*
+*.log
+.env
+app/database.local.php
+*.bak
+.tests/
+QA-Results-36/
+*.zip
+.env.*

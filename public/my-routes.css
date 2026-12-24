@@ -1,0 +1,42 @@
+.my-routes .route-card{padding:0;overflow:hidden}
+.route-banner{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(110deg,#1c75ee,#1647a2 65%,#113b86);color:white;padding:25px 30px}
+.route-banner .route-map{position:absolute;left:0;top:0;height:100%;width:46%;z-index:-1}
+.route-label,.route-state,.route-history h3,.route-path,.route-metrics a{display:flex;align-items:center;gap:10px}
+.route-label{color:#dceaff}
+.route-banner h2{font-size:30px;margin:12px 0 18px;max-width:56%;overflow-wrap:anywhere}
+.route-state{background:#ffffff20;width:fit-content;font-size:14px;padding:6px 12px;border-radius:9px}
+.route-state svg{width:17px}
+.route-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:21px 0}
+.route-metrics a{padding:0 9%;color:var(--ink);overflow-wrap:anywhere}
+.route-metrics a+a{border-inline-start:1px solid var(--line)}
+.route-metrics a:hover strong{color:var(--blue)}
+.route-metrics strong{display:block;font-size:21px}
+.route-metrics span,.route-empty span{display:grid;place-items:center;border-radius:13px;background:#edf4ff;color:var(--blue);width:43px;height:43px;flex-shrink:0}
+.route-metrics a:nth-child(2) span{background:#fff5e2;color:#bd7609}
+.route-metrics a:last-child span{background:#ddf9f1;color:#08866b}
+.route-history h3{padding-bottom:18px;border-bottom:1px solid var(--line)}
+.route-history h3 svg,.route-path svg{color:var(--blue)}
+.route-empty{display:grid;justify-items:center;text-align:center;gap:9px;padding:35px 0 20px}
+.route-empty span{width:62px;height:62px;border-radius:50%;margin-bottom:5px}
+.route-empty svg{width:29px;height:29px}
+.route-empty p{margin:0}
+.route-history article{display:grid;grid-template-columns:1fr 2fr auto;gap:10px;align-items:center;padding:18px 0;overflow-wrap:anywhere}
+.route-history article+article{border-top:1px solid var(--line)}
+.route-history article>small{grid-column:1/-1}
+.route-ref small{display:block}
+.route-path{font-weight:700}
+@media(max-width:760px){
+.route-banner{padding:18px}
+.route-banner .route-map{width:49%;height:70%}
+.route-banner h2{font-size:24px}
+.route-state{font-size:13px;padding:6px 9px}
+.route-metrics{padding:15px 0}
+.route-metrics a{padding:0 4px;flex-direction:column;gap:5px;text-align:center}
+.route-metrics span{width:35px;height:35px}
+.route-metrics small{display:block;font-size:12px;min-height:38px}
+.route-metrics strong{font-size:16px}
+.route-history article{grid-template-columns:1fr auto}
+.route-path{grid-row:2;grid-column:1/-1}
+.route-ref{grid-row:1}
+.route-history .tag{grid-row:1;grid-column:2}
+}

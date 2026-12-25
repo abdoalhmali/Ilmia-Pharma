@@ -38,5 +38,6 @@ function routeSummary($pos){
 function reasonButton($action,$id,$label='رفض',$version=null){
     modal($label,$action.$id,'x','danger');form($action,$id);
     if($version)hidden('version',$version);
-    fieldBox('السبب','reason','','text','maxlength="255"');button('تأكيد القرار','check','danger');echo '</form></dialog>';
+    echo '<label>السبب<textarea required name="reason" rows="3" maxlength="255"></textarea></label>';
+    button('تأكيد القرار','check','danger');echo '</form></dialog>';
 }

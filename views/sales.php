@@ -134,6 +134,10 @@ if(isset($_GET['agent'])){
     $params['agent']=natural($_GET['agent']);
     $where.=' AND owner='.$params['agent'];
 }
+if(isset($_GET['author'])){
+    $params['author']=natural($_GET['author']);
+    $where.=' AND rep_id='.$params['author'];
+}
 $states=$debt?['open'=>'غير مسدد','late'=>'متأخر','paid'=>'مسدد']:['pending'=>'قيد المراجعة','approved'=>'معتمد','rejected'=>'مرفوض'];
 if($p==='orders')$states['cancelled']='ملغى';
 $state=$_GET['state']??'';
@@ -161,6 +165,7 @@ if($more)array_pop($data);
 echo '<form class="toolbar">';
 hidden('p',$p);
 if(isset($params['agent']))hidden('agent',$params['agent']);
+if(isset($params['author']))hidden('author',$params['author']);
 echo '<label class="search">'.icon('search').'<input type="search" name="q" aria-label="بحث" placeholder="رقم أو اسم…" value="'.h($q).'"></label><select name="state" aria-label="الحالة"><option value="">كل الحالات</option>';
 foreach($states as $value=>$title)echo '<option value="'.$value.'" '.($state===$value?'selected':'').'>'.$title.'</option>';
 echo '</select>';button('بحث','search','soft');echo '</form>';

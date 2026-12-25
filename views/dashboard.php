@@ -66,7 +66,7 @@ foreach($segments as [$label,$key,$color]){
 foreach($agents as $a){
     $v=one("SELECT COUNT(*) n,SUM(status='approved') ok,SUM(IF(status='approved',total,0)) amount FROM sales WHERE $scope AND rep_id=? AND $period",$a['id'],$from,$to);
     $r=one("SELECT SUM(amount) amount FROM receipts WHERE $scope AND rep_id=? AND status='approved' AND $period",$a['id'],$from,$to);
-    echo '<tr><td><a href="?p=orders&agent='.$a['id'].'">'.h($a['name']).'</a></td><td>'.h($a['route']).'</td><td>'.$v['n'].'</td><td>'.($v['ok']?:0).'</td><td>'.money($v['amount']??0).'</td><td>'.money($r['amount']??0).'</td><td>'.money(position($a['id'])['debt']).'</td></tr>';
+    echo '<tr><td><a href="?p=orders&author='.$a['id'].'">'.h($a['name']).'</a></td><td>'.h($a['route']).'</td><td>'.$v['n'].'</td><td>'.($v['ok']?:0).'</td><td>'.money($v['amount']??0).'</td><td>'.money($r['amount']??0).'</td><td>'.money(position($a['id'])['debt']).'</td></tr>';
 }tableEnd();?></section>
 <section class="panel"><h3>حسابات العملاء</h3>
 <?php tableStart('العميل|المبيعات المعتمدة|المبالغ المحصلة|الدين الحالي|المتأخر');

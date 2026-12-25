@@ -23,9 +23,15 @@ for(const select of all('select[name=second_assignment]')){
     };
     select.onchange();
 }
-for(const reason of all('input[name=reason]')){
-    reason.pattern='.*[\\p{L}\\p{N}].*';
-    reason.title='اكتب سبباً واضحاً للقرار';
+for(const reason of all('input[name=reason],textarea[name=reason]')){
+    if(reason.tagName==='TEXTAREA'){
+        const checkReason=()=>reason.setCustomValidity(/[\p{L}\p{N}]/u.test(reason.value)?'':'اكتب سبباً واضحاً للقرار');
+        reason.addEventListener('input',checkReason);
+        checkReason();
+    }else{
+        reason.pattern='.*[\\p{L}\\p{N}].*';
+        reason.title='اكتب سبباً واضحاً للقرار';
+    }
 }
 let pending;
 document.addEventListener('click',event=>{

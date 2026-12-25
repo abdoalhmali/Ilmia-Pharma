@@ -91,7 +91,7 @@ function reviewOrder($actor,$action,$id,$scope){
         query('UPDATE orders SET status=?,reason=?,reviewer=?,reviewed_at=NOW(),version=version+1 WHERE id=?',$status,$reason,$actor,$id);
     }
     notifyUser($s['owner'],"$result الطلب رقم $id $reason");
-    return $reason??money($s['total']);
+    return $action==='reject'?"معلّق ← مرفوض • $reason":($reason??money($s['total']));
 }
 function decideSwap($actor,$action,$id){
     $swap=one("SELECT * FROM swaps WHERE id=? FOR UPDATE",$id);
@@ -236,7 +236,7 @@ function perform($u,$action,$id){
             }else $details=field('reason',255);
             query('UPDATE collections SET status=?,reason=?,reviewer=?,reviewed_at=NOW() WHERE id=?',$ok?'approved':'rejected',$details,$actor,$id);
             notifyUser($k['owner'],$ok?"اعتُمد التحصيل رقم $id • حُدّثت عمولتك في تقاريري":"رُفض التحصيل رقم $id $details");
-            if($ok)$details='مطابقة يدوية • '.money($external).' د.ل';
+            $details=$ok?'مطابقة يدوية • '.money($external).' د.ل':"معلّق ← مرفوض • $details";
             break;
         case 'rep':
             $username=field('username',50);

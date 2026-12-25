@@ -12,8 +12,9 @@ button,.primary,.soft,.danger,.plain{display:inline-flex;align-items:center;just
 .primary{background:var(--blue);color:white;box-shadow:0 4px 10px #1463eb1c}.primary:hover{background:#104dc3;color:white;transform:translateY(-1px)}
 .soft{background:#edf4ff;color:var(--blue)}.danger{background:#fff0f1;color:#bb3048}.soft:hover,.danger:hover{filter:brightness(.96)}
 .plain{padding:5px;color:var(--muted)}.plain:hover{color:var(--blue)}button:disabled{opacity:.45;cursor:not-allowed}
-label{display:block;font-weight:700;font-size:14px;min-width:0}input,select,output{display:block;width:100%;min-width:0;min-height:45px;margin-top:6px;padding:9px 13px;border:1px solid #d7e0ed;background:white;border-radius:10px;font-weight:500;color:var(--ink);outline:none}
-input:focus,select:focus,.control:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px #1463ee13}
+label{display:block;font-weight:700;font-size:14px;min-width:0}input,select,textarea,output{display:block;width:100%;min-width:0;min-height:45px;margin-top:6px;padding:9px 13px;border:1px solid #d7e0ed;background:white;border-radius:10px;font-weight:500;color:var(--ink);outline:none}
+textarea{min-height:88px;resize:vertical;font:inherit;overflow-wrap:anywhere}
+input:focus,select:focus,textarea:focus,.control:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px #1463ee13}
 input::placeholder{color:#8190a7}form>label{margin-bottom:17px}output{background:var(--bg)}
 .login{min-height:100dvh;display:grid;grid-template-columns:48% 52%;background:white}
 .entry,.art{display:flex;align-items:center;justify-content:center;padding:40px}

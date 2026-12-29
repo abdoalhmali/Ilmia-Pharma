@@ -43,6 +43,7 @@ function beginReview($actor,$id){
 function withdrawOrder($u,$id){
     $s=one("SELECT * FROM sales WHERE id=? AND owner=? AND rep_id=?",$id,$u['id'],$u['id']);
     check($s&&in_array($s['status'],['pending','rejected'])&&!$s['locked'],'لا يمكن حذف هذا الطلب');
+    if($s['status']==='pending')check(!one('SELECT order_id FROM order_reviews WHERE order_id=?',$id),'بدأت مرحلة الاعتماد ولا يمكن حذف الطلب');
     check($s['version']===natural(field('version'))&&!one('SELECT order_id FROM withdrawals WHERE order_id=?',$id),'تغير الطلب، حدّث الصفحة');
     query('INSERT INTO withdrawals(order_id,rep_id) VALUES(?,?)',$id,$u['id']);
     // Preserve rejection decisions, including the original reason.

@@ -88,7 +88,7 @@ if($p==='order'){
     check($s);
     $allow=true;
     $review=one('SELECT started_at FROM order_reviews WHERE order_id=?',$id);
-    if($review&&$s['status']==='pending')echo '<div class="notice">بدأت مرحلة الاعتماد • '.$review['started_at'].' • أُوقف تعديل الطلب</div>';
+    if($review&&$s['status']==='pending')echo '<div class="notice">بدأت مرحلة الاعتماد • '.$review['started_at'].' • أُوقف تعديل وحذف الطلب</div>';
     if($sup&&one('SELECT order_id FROM withdrawals WHERE order_id=?',$id))echo '<p class="warning">حذفه المندوب • نسخة الأرشيف</p>';
     if($sup&&$s['status']==='pending'){
         $pos=position($s['owner']);$allow=$pos['debt']+$s['total']<=LIMIT_AMOUNT;
@@ -117,7 +117,7 @@ if($p==='order'){
     }elseif($s['rep_id']===$uid&&in_array($s['status'],['pending','rejected'])){
         if($s['status']==='pending'&&!$review)echo '<a class="primary" href="?p=order&id='.$id.'">تعديل الطلب</a>';
         if($s['status']==='rejected'&&one('SELECT id FROM active_clients WHERE id=?',$s['customer_id']))echo '<a class="primary" href="?p=order&customer='.$s['customer_id'].'">تسجيل طلب جديد</a>';
-        actionButton('withdraw',$id,'حذف الطلب','trash-2','danger',$s['version']);
+        if($s['status']==='rejected'||!$review)actionButton('withdraw',$id,'حذف الطلب','trash-2','danger',$s['version']);
     }elseif($s['balance'])collectBox($s);
     ?></div></section>
     <?php if($s['status']==='approved'){

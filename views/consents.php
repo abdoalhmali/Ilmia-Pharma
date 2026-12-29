@@ -1,4 +1,5 @@
 <?php
+// دعوات تبديل المسارات الموجّهة للمندوب مع خيارات الموافقة والرفض.
 $offers=rows("SELECT s.id,a.rep_id,r.name origin,t.name destination,v.initiated,v.first_yes,v.second_yes
     FROM swaps s JOIN swap_consents v ON v.swap_id=s.id
     JOIN assignments a ON a.id=s.first_id JOIN assignments b ON b.id=s.second_id

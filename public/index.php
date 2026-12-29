@@ -1,4 +1,5 @@
 <?php
+// نقطة دخول الموقع. تدير الجلسة وتفحص طلبات النماذج وتجهّز بيانات الصفحة وصلاحياتها.
 ini_set('display_errors','0');
 header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
 header('Cache-Control: no-store');
@@ -10,9 +11,11 @@ require '../app/Database.php';
 require '../app/Operations.php';
 require '../app/Income.php';
 require '../views/helpers.php';
+// يعيد توجيه المتصفح بعد المعالجة لمنع تكرار الإرسال عند التحديث.
 function redirectTo($url='?p=home'){
     header('Location: '.$url,true,303);exit;
 }
+// يفرغ الجلسة ويحذف ملف تعريف الارتباط ويعيد الزائر إلى الدخول.
 function signout(){
     $_SESSION=[];
     setcookie(session_name(),'',time()-3600,'/');
@@ -41,6 +44,7 @@ try{
             // Word may surround Latin credentials in Arabic tables with direction marks.
             $edgeMarks='/^[\x{200E}\x{200F}\x{061C}]+|[\x{200E}\x{200F}\x{061C}]+$/u';
             $username=preg_replace($edgeMarks,'',field('username',50));
+            // UC-01 • البحث عن الحساب قبل فحص كلمة المرور وتجديد الجلسة.
             $account=one('SELECT * FROM users WHERE username=?',$username);
             $password=$_POST['password']??null;
             $valid=$account && is_string($password) && password_verify($password,$account['password_hash']);
@@ -65,6 +69,7 @@ try{
     }
     if($u){
         $sup=$u['role']==='sup';$uid=$u['id'];$team=$u['supervisor_id']??$uid;$scope=scopeOf($u);
+        // القائمة تختلف حسب الدور، وتشمل الصفحات المسموحة روابط داخلية إضافية.
         $nav=['home'=>['لوحة التحكم','layout-dashboard'],'orders'=>['الطلبات','shopping-cart'],'customers'=>['العملاء','users'],'debts'=>['الديون والفواتير','receipt-text'],'collections'=>['التحصيلات','wallet']];
         if($sup)$nav+=['agents'=>['المندوبون','contact']];
         $nav+=['routes'=>['خطوط السير','map-pinned']];
@@ -78,6 +83,7 @@ try{
         $id=isset($_GET['id'])?natural($_GET['id']):0;
         $alerts=(!$sup||$p==='earnings')?debtAlerts($u):[];
         if(!$sup&&$alerts){
+            // تتغير بصمة التنبيهات عند تغيّر الطلبات أو بلوغ أحدها اليوم الستين.
             $signature=hash('sha256',json_encode(array_map(fn($r)=>[$r['id'],$r['age']>=60],$alerts)));
             if($p==='notifications')$_SESSION['age_seen']=$signature;
             elseif(($_SESSION['age_seen']??null)!==$signature)$u['unseen']=true;

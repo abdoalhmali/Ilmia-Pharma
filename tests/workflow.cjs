@@ -1,3 +1,4 @@
+// اختبار مسار البيع والتحصيل عبر المتصفح على بيانات العرض.
 const {chromium}=require('playwright');
 const assert=require('assert/strict');
 const url=process.env.TEST_URL;
@@ -5,6 +6,7 @@ assert(url&&url.startsWith('http://127.0.0.1:'),'Set TEST_URL to a local disposa
 (async()=>{
 const browser=await chromium.launch({channel:'chrome'});
 try{
+// يفتح جلسة متصفح ويسجل دخول المستخدم التجريبي.
 async function login(name){
  const page=await browser.newPage();
  page.setDefaultTimeout(5000);
@@ -15,6 +17,7 @@ async function login(name){
  await page.waitForSelector('.shell');
  return page;
 }
+// ينفذ الإجراء ويؤكد القرار ويتحقق من رسالة النجاح.
 async function submit(page,selector){
  await page.click(selector);
  await page.click('#yes');

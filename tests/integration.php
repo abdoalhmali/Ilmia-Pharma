@@ -1,4 +1,5 @@
 <?php
+// اختبارات التكامل على قاعدة مؤقتة للتحقق من الصلاحيات والقيود والتراجع.
 if(PHP_SAPI!=='cli')exit;
 require __DIR__.'/../app/Database.php';
 require __DIR__.'/../app/Operations.php';
@@ -23,17 +24,20 @@ $admin->exec(file_get_contents(__DIR__.'/../database/20261224_destination_up.sql
 $admin->exec(file_get_contents(__DIR__.'/../database/20261224_operations_up.sql'));
 $db=connect();
 $count=0;
+// يفحص النتيجة ويسجل نجاح التحقق أو يوقف الاختبار.
 function expect($yes,$msg){
     global $count;
     if(!$yes)throw new Exception("FAILED: $msg");
     echo ++$count." PASS $msg\n";
 }
+// يشغّل إجراء المستخدم بمدخلات الاختبار.
 function runOp($user,$action,$id=0,$post=[]){
     if($action==='confirm'&&!isset($post['external']))$post['external']=rawMoney(one('SELECT amount FROM collections WHERE id=?',$id)['amount']);
     $_POST=$post+['version'=>1];
     array_walk_recursive($_POST,function(&$v){$v=(string)$v;});
     return transact($user,$action,$id);
 }
+// يتحقق من منع إجراء غير مسموح به.
 function refuse($user,$action,$id=0,$post=[]){
     try{runOp($user,$action,$id,$post);}catch(DomainException|PDOException $e){
         if($e instanceof PDOException&&$e->errorInfo[1]!==1062)throw $e;
@@ -41,7 +45,9 @@ function refuse($user,$action,$id=0,$post=[]){
     }
     throw new Exception("Unexpected acceptance $action $id");
 }
+// يقرأ حالة الطلب ورصيده بعد العملية.
 function sale($id){return one('SELECT * FROM sales WHERE id=?',$id);}
+// يحاكي فشل الحفظ لاختبار التراجع.
 function injectFailure($action,$id){
     global $sup;
     query("CREATE TRIGGER test_fault BEFORE INSERT ON audit FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='fault'");

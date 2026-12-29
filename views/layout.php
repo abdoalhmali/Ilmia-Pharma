@@ -1,4 +1,4 @@
-<!doctype html>
+<?php /* هيكل الصفحات المشترك. يعرض الدخول أو القائمة والتنبيهات ومحتوى الصفحة حسب الدور. */ ?><!doctype html>
 <html lang="ar" dir="rtl">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?=h($u?$pages[$p][0]:'تسجيل الدخول')?> | العلمية للأدوية</title>
@@ -6,9 +6,13 @@
 <?php if($u&&$p==='routes'&&!$sup):?><link rel="stylesheet" href="my-routes.css"><?php endif?>
 <script defer src="icons.js"></script><script defer src="app.js"></script></head>
 <body>
-<?php function brand(){ ?>
+<?php
+// يعرض شعار الشركة واسمها في الدخول والقائمة.
+function brand(){ ?>
 <div class="brand"><img src="logo.svg" alt=""><div>العلمية للأدوية<small>AL ILMIA PHARMA</small></div></div>
-<?php } if(!$u): ?>
+<?php }
+// UC-01 • إظهار نموذج الدخول للزائر فقط.
+if(!$u): ?>
 <div class="login">
 <section class="entry">
 <div class="loginbox">
@@ -40,6 +44,7 @@ form('login') ?>
 <a class="profile" href="?p=account"><b><?=h(mb_substr($u['name'],0,1))?></b><div><?=h($u['name'])?><small><?=$role?></small></div></a></header>
 <main>
 <?php if($error||$message):?><div role="alert" class="toastbox <?=$error?'warning':'success'?>"><?=h($error?:$message)?><button type="button" class="plain close" aria-label="إغلاق"><?=icon('x')?></button></div><?php endif;
+// اختيار ملف العرض بعد التحقق من الدور واسم الصفحة في نقطة الدخول.
 require match($p){
     'home','reports'=>'../views/dashboard.php',
     'earnings'=>'../views/earnings.php',

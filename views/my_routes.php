@@ -1,4 +1,5 @@
 <?php
+// شاشة خطوط المندوب. تعرض الإسناد الحالي وطلبات التغيير التي قدمها وحالة كل طلب.
 // Only requests authored by this representative, even after a change of ownership.
 $mine=rows("SELECT s.id,s.created_at,s.status,s.reason,r.name AS origin,
         d.name AS destination,t.name AS approved_route,v.second_yes

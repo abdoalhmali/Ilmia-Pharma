@@ -1,5 +1,7 @@
 <?php
+// شاشات العملاء والمندوبين والأسعار والخطوط والحساب والإشعارات والتدقيق.
 require 'sales.php';
+// يبني نموذج إضافة العميل أو تعديله ويستعيد القيم بعد خطأ التحقق.
 function customerForm($c=[]){
     global $agents,$sup,$draft,$error;
     $id=$c['id']??0;
@@ -18,6 +20,7 @@ function customerForm($c=[]){
         fieldBox($label,$key,$c[$key]??'',$key==='phone'?'tel':'text',match($key){'phone'=>'pattern="[+]?[0-9]{7,20}"','code'=>'maxlength="40"',default=>'maxlength="120"'});
     button('حفظ العميل');echo '</form></dialog>';
 }
+// يعرض حقل كلمة مرور عند إنشاء الحساب أو إعادة تعيينها.
 function passwordBox(){fieldBox('كلمة المرور الجديدة','password','','password','minlength="8" autocomplete="new-password"');}
 ?>
 <div class="line"><h1><?=$pages[$p][0]?></h1>
@@ -26,6 +29,7 @@ if($p==='agents'){
     modal('إضافة مندوب','newRep');
     form('rep');fieldBox('الاسم','name');fieldBox('اسم المستخدم','username','','text','pattern="[a-zA-Z0-9_.\\-]+" maxlength="50"');fieldBox('اسم خط السير الجديد','route');passwordBox();button('إنشاء الحساب');echo '</form></dialog>';
 }
+// UC-10 • عرض مسارات المندوب وطلباته والدعوات الموجّهة إليه.
 if($p==='routes'&&!$sup){
     if($agents){
         $myPosition=position($uid);
@@ -54,6 +58,7 @@ if($p==='routes'&&!$sup){
 }
 ?></div><section class="panel"><?php
 switch($p){
+// UC-02 وUC-03 وUC-08 • عرض العملاء وتعديلهم ومراجعة طلبات الحذف.
 case 'customers':
     require 'removals.php';
     if($id){
@@ -85,6 +90,7 @@ case 'customers':
             echo '</div></td></tr>';
         }tableEnd();
     }break;
+// UC-14 • إدارة حسابات الفريق وأرصدته ونقل الخطوط عند التعطيل.
 case 'agents':
     $balances=teamBalances($team);
     tableStart('رمز الدخول|المندوب|الخط|الدين (د.ل)|الحالة|إدارة الحساب');
@@ -97,6 +103,7 @@ case 'agents':
             modal('تعطيل','disable'.$k,'power','danger');
             echo '<p class="text-wrap">'.h($a['name'].' • '.$a['route']).'</p>';
             $issue=disableBlock($k);
+            // استبعاد الحساب المعطّل والمندوب نفسه من قائمة البدلاء.
             $choices=array_filter($agents,fn($u)=>$u['active']&&$u['id']!==$k);
             if($issue||!$choices){
                 echo '<p class="warning text-wrap">تعذّر التعطيل • '.h($issue?:'لا يوجد مندوب بديل نشط في فريقك').'</p>';
@@ -115,6 +122,7 @@ case 'agents':
         }else actionButton('enable',$k,'تفعيل','power','soft',$a['version']);
         echo '</div></td></tr>';
     }tableEnd();break;
+// عرض أسعار الأصناف وتحديث سعر الطلبات الجديدة.
 case 'products':
     echo '<p>تسري الأسعار الجديدة على الطلبات الجديدة فقط. الأسعار بالدينار الليبي.</p>';
     tableStart('الرمز|اسم الدواء|سعر الوحدة|آخر تحديث|');
@@ -123,6 +131,7 @@ case 'products':
         modal('تحديث السعر','price'.$r['id'],'pencil','soft');form('price',$r['id'],'تأكيد السعر الجديد؟');
         fieldBox($r['name'],'price',rawMoney($r['price']),'number','min=".001" step=".001"');button('حفظ السعر');echo '</form></dialog></td></tr>';
     }tableEnd();break;
+// UC-11 • مقارنة الخطوط وإرسال الدعوات ثم الاعتماد أو التأجيل أو الرفض.
 case 'routes':
     check($sup);
     tableStart('خط السير|المندوب|الدين الحالي|طلبات عملاء معلقة|تحصيلات معلقة|حالة التبديل',false);
@@ -189,11 +198,13 @@ case 'routes':
         }
         echo '</tr>';
     }tableEnd();break;
+// عرض بيانات الحساب والدور وإتاحة الخروج.
 case 'account':
     echo '<h2>'.h($u['name']).'</h2><p>'.$role.' • '.h($u['username']).'</p>';
     if(!$sup)echo '<p>مشرف المبيعات • '.h(one('SELECT name FROM users WHERE id=?',$team)['name']).'</p>';
     if(!$sup)echo '<p>خط السير • '.h(routeNames($uid)).'</p><p>دين الخط • '.money(position($uid)['debt']).' د.ل</p>';
     echo '<p>تاريخ إنشاء الحساب • '.$u['created_at'].'</p>';form('logout');button('تسجيل الخروج','log-out','danger');echo '</form>';break;
+// عرض مدد السداد المتبقية ورسائل العمليات وتحديث آخر إشعار مقروء.
 case 'notifications':
     foreach(rows("SELECT * FROM sales WHERE $scope AND balance>0 ORDER BY age DESC") as $s)
         echo '<div class="'.($s['age']>=40?'warning':'event').'">'.icon('clock').' '.linkOrder($s['id']).' '.h($s['customer']).' • '.money($s['balance']).' د.ل • '.($s['age']>=40?ageMessage($s['age']):'متبقي '.(60-$s['age']).' يوم').'</div>';
@@ -212,6 +223,7 @@ case 'notifications':
     }
     foreach($notes as $note)echo '<div class="event text-break">'.icon('bell').h($note['body']).'<small>'.$note['created_at'].'</small></div>';
     if(!$notes)echo '<p>لا توجد رسائل جديدة</p>';break;
+// تتبّع الفاعل والعملية والسجل والتوقيت والتفاصيل.
 case 'audit':
     $labels=['approve'=>'اعتماد طلب','cancel'=>'إلغاء طلب','reject'=>'رفض طلب','order'=>'حفظ طلب','collect'=>'تسجيل تحصيل','decline'=>'رفض تحصيل','confirm'=>'اعتماد تحصيل','blocked'=>'عملية ممنوعة','reset'=>'تعيين كلمة المرور','rep'=>'إنشاء مندوب','rename'=>'تعديل مندوب','disable'=>'تعطيل وتسليم الخطوط','enable'=>'تفعيل الحساب','toggle'=>'تغيير حالة الحساب','swap'=>'اعتماد تبديل','request'=>'طلب تبديل','defer'=>'تأجيل','deny'=>'رفض تبديل','price'=>'تحديث سعر','customer'=>'حفظ عميل'];
     $labels+=['remove_customer'=>'طلب حذف عميل','allow_removal'=>'اعتماد حذف عميل','deny_removal'=>'رفض حذف عميل','start_review'=>'بدء اعتماد طلب','withdraw'=>'حذف طلب','propose'=>'اقتراح تبديل','invite'=>'طلب موافقات','agree'=>'موافقة على التبديل','refuse'=>'رفض وإلغاء التبديل'];

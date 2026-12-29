@@ -1,4 +1,5 @@
 <?php
+// لوحة التحكم home والتقارير reports. تحسب المؤشرات وتعرض الجداول وتطبّق نطاق التاريخ في التقارير.
 require 'sales.php';
 $report=$p==='reports';
 $from=$report?($_GET['from']??date('Y-m-01')):date('Y-m-d',strtotime('-29 days'));

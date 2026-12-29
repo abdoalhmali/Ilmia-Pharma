@@ -1,10 +1,12 @@
 <?php
+// تهيئة قاعدة خالية بحساب مشرف وإضافة بيانات العرض اختيارياً من سطر الأوامر.
 if(PHP_SAPI!=='cli')exit;
 require __DIR__.'/../app/Database.php';
 $db=connect();
 $demo=in_array('--demo',$argv,true);
 if(one('SELECT id FROM users LIMIT 1'))exit("Requires empty database\n");
 $db->beginTransaction();
+// ينشئ حساباً بكلمة مرور مجزأة ويحدد الدور حسب وجود المشرف.
 function account($username,$name,$pass,$team=null){
     return insert("INSERT INTO users(username,name,password_hash,role,supervisor_id) VALUES(?,?,?,?,?)",$username,$name,password_hash($pass,PASSWORD_DEFAULT),$team?'rep':'sup',$team);
 }

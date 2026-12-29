@@ -1,3 +1,4 @@
+// اختبار استعادة نسخة على قاعدة مؤقتة وقياس زمن الاستجابة أو تشغيل مسار المتصفح.
 // Isolated XAMPP/MariaDB test against the seeded development database.
 const {spawn,execFileSync}=require('child_process');
 const assert=require('assert/strict');
@@ -5,13 +6,17 @@ const port=process.env.DB_PORT||3338;
 const args=['-h','127.0.0.1','-P',String(port),'-u','root','--default-character-set=utf8mb4'];
 const db='restore_'+Date.now();
 const bin='C:/xampp/mysql/bin/';
+// ينفذ استعلاماً على القاعدة المحددة ويعيد النص.
 const sql=(s,base=db)=>execFileSync(bin+'mysql.exe',[...args,base,'-N','-B','-e',s],{encoding:'utf8'}).trim();
 const compare="select count(*),sum(total),sum(balance),max(id) from sales;select count(*),sum(amount),max(id) from receipts;select count(*),sum(amount),max(id) from ledger;select count(*) from clients";
 const url='http://127.0.0.1:8095/?p=';
 const times=[];
+// يستخرج رمز حماية النماذج.
 const csrf=t=>t.match(/name="csrf" value="(.*?)"/)[1];
+// ينشئ جلسة مشرف مستقلة لاختبار الحمل.
 async function login(){
  let cookie='';
+ // يرسل طلباً ضمن الجلسة ويتحقق من رمز الرد.
  async function get(p,data){
  const r=await fetch(url+p,{headers:{cookie},redirect:'manual',...(data?{method:'POST',body:new URLSearchParams(data)}:{})});
  cookie=r.headers.getSetCookie().at(-1)?.split(';')[0]||cookie;

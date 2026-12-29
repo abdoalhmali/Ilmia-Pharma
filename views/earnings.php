@@ -1,4 +1,5 @@
 <?php
+// شاشة عمولتي أو تقاريري. تعرض نتائج الشهر والتحصيل والعمولة وتنبيهات الديون.
 $month=$_GET['month']??date('Y-m');
 $summary=monthlyIncome($u,$month);
 $debt=one("SELECT SUM(balance) total,SUM(IF(age>=60,balance,0)) late FROM sales WHERE $scope AND status='approved'");

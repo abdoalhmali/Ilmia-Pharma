@@ -1,18 +1,23 @@
 <?php
+// تنفيذ إجراءات النماذج على الخادم والتحقق من الدور والقيود المالية قبل التثبيت.
 require_once __DIR__.'/Decisions.php';
+// يوقف الإجراء برسالة مفهومة عند فشل الشرط.
 function check($condition,$error='لا تملك صلاحية الوصول لهذا السجل'){
     if(!$condition) throw new DomainException($error);
 }
+// يقرأ حقلاً نصياً ويتحقق من الطول والمحتوى ووضوح السبب.
 function field($key,$max=120){
     $v=$_POST[$key]??null;
     check(is_string($v)&&preg_match('/[^\s\p{Z}\p{Cf}]/u',$v)&&mb_strlen(trim($v))<=$max,'تحقق من الحقول المطلوبة وطول النص');
     if($key==='reason')check(preg_match('/[\p{L}\p{N}]/u',$v),'اكتب سبباً واضحاً للقرار');
     return trim($v);
 }
+// يقبل الأعداد الصحيحة الموجبة للمعرّفات والكميات.
 function natural($v){
     check(is_scalar($v)&&preg_match('/^[1-9][0-9]{0,8}$/D',(string)$v),'أدخل عدداً صحيحاً موجباً');
     return (int)$v;
 }
+// يحوّل المبلغ الموجب إلى عدد صحيح بألف الدينار دون تقريب عائم.
 function amount($key){
     $v=field($key);
     check(preg_match('/^([0-9]{1,9})(?:[.]([0-9]{1,3}))?$/D',$v,$m),'أدخل مبلغاً صالحاً حتى ثلاث منازل عشرية');
@@ -20,18 +25,22 @@ function amount($key){
     check($n>0,'يجب أن يزيد المبلغ عن صفر');
     return $n;
 }
+// يتحقق من طول كلمة المرور ويعيد بصمتها للتخزين.
 function newPassword(){
     $p=$_POST['password']??null;
     check(is_string($p)&&mb_strlen(trim($p))>=8&&strlen($p)<=72&&!str_contains($p,"\0"),'كلمة المرور مطلوبة من 8 أحرف وحتى 72 بايت');
     return password_hash($p,PASSWORD_DEFAULT);
 }
+// يحصر البيانات في فريق المشرف أو سجلات المندوب الحالي.
 function scopeOf($u){
     return $u['role']==='sup'?'team='.(int)$u['id']:'owner='.(int)$u['id'];
 }
+// UC-04 وUC-09 • يفحص عمر الدين عند التسجيل والسقف عند التسجيل والاعتماد.
 function canRegister($pos,$value,$approval=false){
     check($approval||$pos['oldest']<60,'بلغ عمر أقدم دين 60 يوماً أو أكثر. يرجى تسديده أولاً');
     check($pos['debt']+$value<=LIMIT_AMOUNT,'يتجاوز إجمالي دين المندوب سقف 200,000 د.ل');
 }
+// UC-04 • يتحقق من ملكية العميل والأسعار والكميات ويحفظ الطلب وبنوده.
 function saveOrder($u,$id){
     $rep=$u['id'];
     $client=natural(field('customer'));
@@ -66,6 +75,7 @@ function saveOrder($u,$id){
     notifyUser($u['supervisor_id'],"الطلب رقم $id بانتظار المراجعة");
     return [$id,json_encode($items)];
 }
+// UC-09 • يراجع الإصدار ويضيف قيد البيع عند الاعتماد أو يحفظ قرار الرفض أو الإلغاء.
 function reviewOrder($actor,$action,$id,$scope){
     $s=one("SELECT * FROM sales WHERE id=? AND $scope",$id);
     check($s);
@@ -93,6 +103,7 @@ function reviewOrder($actor,$action,$id,$scope){
     notifyUser($s['owner'],"$result الطلب رقم $id $reason");
     return $action==='reject'?"معلّق ← مرفوض • $reason":($reason??money($s['total']));
 }
+// UC-11 • يعيد فحص الطرفين والموافقات ويغلق الإسنادين السابقين عند التبديل.
 function decideSwap($actor,$action,$id){
     $swap=one("SELECT * FROM swaps WHERE id=? FOR UPDATE",$id);
     check($swap&&in_array($swap['status'],['pending','deferred']),'الطلب غير متاح للمراجعة');
@@ -138,6 +149,7 @@ function decideSwap($actor,$action,$id){
     }
     return "$first ↔ $second";
 }
+// ينقل الخطوط إلى بديل مؤهل ثم يعطّل الحساب مع حفظ سبب النقل.
 function disableRepresentative($team,$id){
     $replacement=natural(field('replacement'));
     check($replacement!==$id,'اختر مندوباً آخر');
@@ -160,10 +172,12 @@ function disableRepresentative($team,$id){
     if($lines)notifyUser($replacement,'أُسندت إليك خطوط المندوب رقم '.$id.' • '.mb_substr($names,0,400));
     return 'السبب • '.$reason.' | البديل • '.$reps[$replacement]['name'].' #'.$replacement.' | الإسنادات السابقة • '.$snapshot.' | الخطوط • '.$names;
 }
+// يوزّع الإجراءات حسب الدور وقيمة action ويسجل القرار ويرسل الإشعارات.
 function perform($u,$action,$id){
     $actor=$u['id'];$sup=$u['role']==='sup';$scope=scopeOf($u);
     $team=$sup?$actor:$u['supervisor_id'];
     $details='';
+    // UC-03 • التحقق من الخط وبيانات العميل عند الإضافة أو التعديل.
     if($action==='customer'){
         $phone=field('phone',24);
         check(preg_match('/^\+?[0-9]{7,20}$/D',$phone),'تحقق من رقم الهاتف');
@@ -186,6 +200,7 @@ function perform($u,$action,$id){
             case 'withdraw': $details=withdrawOrder($u,$id);break;
             case 'remove_customer': [$id,$details]=requestRemoval($u,$id);break;
             case 'agree':case 'refuse': respondSwap($u,$id,$action==='agree');break;
+            // UC-12 • تسجيل دفعة معلّقة ضمن المتبقي دون الخصم الآن.
             case 'collect':
                 $s=one("SELECT * FROM sales WHERE $scope AND id=? AND status='approved'",$id);
                 check($s);
@@ -194,6 +209,7 @@ function perform($u,$action,$id){
                 $id=insert('INSERT INTO collections(order_id,rep_id,amount) VALUES(?,?,?)',$id,$actor,$n);
                 notifyUser($team,"تحصيل رقم $id بانتظار المطابقة");
                 $details=money($n);break;
+            // UC-10 • يحدد المندوب الوجهة المطلوبة ويترك اختيار الطرف الثاني للمشرف.
             case 'request':
                 check(!$id&&!isset($_POST['other'])&&!isset($_POST['second_assignment']),'يختار المشرف الطرف الثاني');
                 $a=assignment($actor,natural(field('assignment')));
@@ -218,6 +234,7 @@ function perform($u,$action,$id){
             $details=reviewOrder($actor,$action,$id,$scope);
             if($details===null)return 'سبق اعتماد الطلب رقم '.$id.' بنجاح';
             break;
+        // UC-13 وUC-15 • مطابقة المبلغ قبل الخصم أو تسجيل سبب الرفض.
         case 'confirm':case 'decline':
             $k=one("SELECT * FROM receipts WHERE id=? AND $scope",$id);
             check($k);
@@ -238,6 +255,7 @@ function perform($u,$action,$id){
             notifyUser($k['owner'],$ok?"اعتُمد التحصيل رقم $id • حُدّثت عمولتك في تقاريري":"رُفض التحصيل رقم $id $details");
             $details=$ok?'مطابقة يدوية • '.money($external).' د.ل':"معلّق ← مرفوض • $details";
             break;
+        // UC-14 • إنشاء المندوب وخط جديد وإسناده إليه.
         case 'rep':
             $username=field('username',50);
             check(preg_match('/^[a-zA-Z0-9_.-]+$/D',$username),'تحقق من اسم المستخدم');
@@ -278,6 +296,7 @@ function perform($u,$action,$id){
         default=>null
     };
 }
+// يقفل سجل المشرف لتسلسل قرارات الفريق ويتراجع عن المعاملة كلها عند الفشل.
 function transact($user,$action,$id){
     global $db;
     $db->beginTransaction();

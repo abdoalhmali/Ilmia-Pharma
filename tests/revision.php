@@ -1,6 +1,8 @@
 <?php
+// اختبارات الحدود والتزامن والاستعادة ضمن مجموعة التكامل.
 // Additional version 1.6 cases, called from integration.php on its disposable DB.
 if(!isset($admin,$db,$sup)||!preg_match('/^ilmia_test_[a-f0-9]{8}$/D',getenv('DB_NAME')?:''))exit(1);
+// يجهز مندوباً وخطاً وبيانات مرتبطة للاختبار.
 function createLine($supervisor,$tag){
     global $client;
     runOp($supervisor,'rep',0,['username'=>$tag,'name'=>$tag,'password'=>'Test#1234','route'=>$tag]);
@@ -9,6 +11,7 @@ function createLine($supervisor,$tag){
     $user['customer']=one('SELECT id FROM clients WHERE owner=?',$user['id'])['id'];
     return $user;
 }
+// يسجل طلب اختبار مع خيار اعتماده.
 function testLineOrder($user,$value,$approve=true){
     global $sup;
     runOp($user,'order',0,['customer'=>$user['customer'],'qty'=>[$value],'product'=>[2],'quoted'=>[1000]]);
@@ -16,6 +19,7 @@ function testLineOrder($user,$value,$approve=true){
     if($approve)runOp($sup,'approve',$id);
     return $id;
 }
+// يسجل دفعة مع خيار اعتمادها.
 function payment($user,$order,$value,$approve=true){
     global $sup;
     runOp($user,'collect',$order,['amount'=>$value]);
@@ -23,6 +27,7 @@ function payment($user,$order,$value,$approve=true){
     if($approve)runOp($sup,'confirm',$id);
     return $id;
 }
+// يشغل محاولات متنافسة لاختبار اتساق القرار.
 function competition($action,$ids){
     global $db;
     $db->beginTransaction();

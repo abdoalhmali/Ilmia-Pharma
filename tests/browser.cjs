@@ -1,3 +1,4 @@
+// يشغّل فحص تنقل وملاءمة الواجهات عبر المتصفحات وأبعاد الشاشات.
 const {chromium}=require("playwright");
 const assert=require("node:assert/strict");
 const url=process.env.TEST_URL||"http://127.0.0.1:8094/";

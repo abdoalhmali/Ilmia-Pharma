@@ -1,10 +1,12 @@
 <?php
+// إنشاء فريق تجريبي وحالات متنوعة للديون والموافقات في معاملة واحدة.
 if (PHP_SAPI !== 'cli') exit;
 require __DIR__.'/../app/Database.php';
 require __DIR__.'/../app/Operations.php';
 $db=connect();
 $qa=in_array('--qa',$argv,true);
 
+// ينشئ مستخدماً تجريبياً ويعيد سجله لتنفيذ السيناريوهات.
 function demoUser($login,$name,$team=null){
     global $qa;
     $id=insert('INSERT INTO users(username,name,role,supervisor_id,password_hash,created_at)
@@ -12,10 +14,12 @@ function demoUser($login,$name,$team=null){
         password_hash($qa && in_array($login,['sup01','rep01'],true) ? 'Test!4829' : 'Demo#2026',PASSWORD_DEFAULT));
     return one('SELECT * FROM users WHERE id=?',$id);
 }
+// يمرر بيانات تجريبية إلى منطق الإجراء داخل معاملة التهيئة.
 function demoAction($actor,$action,$id=0,$fields=[]){
     $_POST=array_map('strval',$fields);
     perform($actor,$action,$id);
 }
+// ينشئ بيعاً بتاريخ محدد مع بنوده وقيوده ودفعة اختيارية.
 function demoSale($i,$customer,$days,$quantity,$paid,$p=0){
     global $agents,$clients,$products,$sup;
     [$product,$price]=$products[$p];

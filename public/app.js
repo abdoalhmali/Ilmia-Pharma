@@ -1,5 +1,8 @@
+// تفاعلات المتصفح وحساب الطلب قبل الإرسال. يعيد الخادم فحص القيم عند الحفظ.
 lucide.createIcons();
+// يحدد أول عنصر مطابق داخل النطاق.
 const $=(s,root=document)=>root.querySelector(s);
+// يعيد العناصر المطابقة كمصفوفة.
 const all=(s,root=document)=>[...root.querySelectorAll(s)];
 const confirmBox=$('#confirm');
 $('[data-correction]')?.closest('dialog').showModal();
@@ -7,6 +10,7 @@ for(const select of all('select[name=second_assignment]')){
     const comparison=$('[data-comparison]',select.form);
     const submit=$('button.primary',select.form);
     const first=$('select[name=first_assignment]',select.form);
+    // يستبعد المندوب الأول من بدائل الطرف الثاني.
     if(first)first.onchange=()=>{
         const rep=first.selectedOptions[0].dataset.rep;
         for(const option of select.options){
@@ -15,6 +19,7 @@ for(const select of all('select[name=second_assignment]')){
         if(select.selectedOptions[0]?.hidden)select.value='';
         select.onchange();
     };
+    // يعرض مقارنة الطرف الثاني وموانع الاختيار.
     select.onchange=()=>{
         const {summary,block}=select.selectedOptions[0].dataset;
         comparison.textContent=[summary,block].filter(Boolean).join(' • ');
@@ -25,6 +30,7 @@ for(const select of all('select[name=second_assignment]')){
 }
 for(const reason of all('input[name=reason],textarea[name=reason]')){
     if(reason.tagName==='TEXTAREA'){
+        // يتحقق من وجود حرف أو رقم في السبب.
         const checkReason=()=>reason.setCustomValidity(/[\p{L}\p{N}]/u.test(reason.value)?'':'اكتب سبباً واضحاً للقرار');
         reason.addEventListener('input',checkReason);
         checkReason();
@@ -34,6 +40,7 @@ for(const reason of all('input[name=reason],textarea[name=reason]')){
     }
 }
 let pending;
+// يدير أزرار النوافذ والتأكيد والتفاعل مع الصفحة.
 document.addEventListener('click',event=>{
     const button=event.target.closest('button');
     if(event.target.id==='shade'||button?.id==='menu')document.body.classList.toggle('expanded');
@@ -56,6 +63,7 @@ document.addEventListener('click',event=>{
         lucide.createIcons();
     }
 });
+// يعرض التأكيد المطلوب ويحد من تكرار الإرسال.
 document.addEventListener('submit',event=>{
     const form=event.target;
     if(form.dataset.confirm){
@@ -68,6 +76,7 @@ document.addEventListener('submit',event=>{
         document.body.classList.add('loading');
     }
 });
+// يعيد تحميل الصفحة عند رجوعها من ذاكرة المتصفح.
 window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
 for(const scroll of all('.scroll')){
     const toolbar=scroll.previousElementSibling;
@@ -82,6 +91,7 @@ for(const scroll of all('.scroll')){
     pages.className='pager actions';
     scroll.after(pages);
     const records=rows.map(row=>[row,row.textContent.toLowerCase(),$('.tag',row)?.textContent]);
+    // يعرض نتائج البحث والتصفية ويحدّث أزرار الصفحات.
     function show(page=0){
         let count=0;
         const q=input.value.trim().toLowerCase();
@@ -101,12 +111,15 @@ for(const scroll of all('.scroll')){
             }
         }
     }
+    // يعيد تصفية الجدول عند تغيير البحث أو الحالة.
     input.oninput=select.onchange=()=>show();show();
 }
 const lines=$('#lines');
 if(lines){
     const template=lines.firstElementChild.cloneNode(true);
+    // يحوّل القيمة الداخلية إلى دنانير للعرض.
     const format=n=>(n/1000).toLocaleString('en-US',{maximumFractionDigits:3});
+    // يحسب قيم البنود والإجمالي ويبيّن موانع الطلب.
     function calculate(){
         let total=0;
         const ids=new Set();
@@ -126,7 +139,9 @@ if(lines){
         $('#total').textContent='الإجمالي '+format(total)+' د.ل '+error;
         $('.checkout button').disabled=!!error;
     }
+    // يضيف بنداً جديداً بالقيم الابتدائية ويحسب الإجمالي.
     $('#add').onclick=()=>{lines.append(template.cloneNode(true));const row=lines.lastElementChild;$('select',row).value='';$('input[type=number]',row).value=1;calculate()};
+    // يحذف البند المختار ويحدث الحساب.
     lines.onclick=e=>{if(e.target.closest('.remove')){e.target.closest('.item').remove();calculate()}};
     lines.oninput=calculate;calculate();
 }

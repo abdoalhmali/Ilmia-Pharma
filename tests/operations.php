@@ -1,4 +1,5 @@
 <?php
+// اختبار مراجعة الطلبات وحذف العملاء وموافقات التبديل ضمن قاعدة التكامل.
 if(!isset($admin,$db,$sup)||!preg_match('/^ilmia_test_[a-f0-9]{8}$/D',getenv('DB_NAME')?:''))exit(1);
 require __DIR__.'/../app/Income.php';
 $left=createLine($sup,'west');

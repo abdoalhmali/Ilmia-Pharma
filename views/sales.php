@@ -1,4 +1,6 @@
 <?php
+// شاشات الطلبات والفواتير والديون والتحصيلات والجداول المستخدمة في التقارير.
+// UC-12 • يفتح نموذج تحصيل مرتبط بالفاتورة ويعرض المتبقي.
 function collectBox($s){
     modal('تسجيل تحصيل','pay'.$s['id'],'wallet','soft');
     form('collect',$s['id'],'إرسال التحصيل للمراجعة؟');
@@ -7,6 +9,7 @@ function collectBox($s){
     fieldBox('المبلغ المحصل (د.ل)','amount','','number','min=".001" step=".001" max="'.rawMoney($s['balance']).'"');
     button('إرسال للمراجعة','send');echo '</form></dialog>';
 }
+// يعرض الطلبات أو الديون ويختار الإجراءات المناسبة للدور والحالة.
 function orderTable($sales,$debt=false,$compact=false){
     global $sup;
     tableStart('رقم الطلب|العميل|'.($debt?'مسؤول الخط':'المندوب').'|التاريخ|القيمة (د.ل)|'.($debt?'المدفوع|المتبقي|العمر|':'').'الحالة|',$compact===false);
@@ -21,6 +24,7 @@ function orderTable($sales,$debt=false,$compact=false){
     }
     tableEnd();
 }
+// UC-13 • يعرض الدفعات ويتيح للمشرف المطابقة أو الرفض للدفعات المعلّقة.
 function collectionTable($data,$search=true){
     global $sup;
     tableStart('التحصيل|الطلب|العميل|المندوب|تاريخ التسجيل|المبلغ|المتبقي الحالي|الحالة|سبب الرفض|الإجراء',$search);
@@ -43,6 +47,7 @@ function collectionTable($data,$search=true){
     tableEnd();
 }
 if(!in_array($p,['orders','order','detail','debts','collections']))return;
+// UC-04 • اختيار العميل والأصناف والكميات وإظهار الإجمالي قبل الإرسال.
 if($p==='order'){
     $s=$id?one("SELECT * FROM sales WHERE $scope AND id=? AND rep_id=? AND status='pending'",$id,$uid):[];
     check(!$id||$s);
@@ -76,7 +81,9 @@ if($p==='order'){
     <button type="button" class="soft" id="add"><?=icon('plus')?>إضافة صنف</button>
     <div class="line checkout"><h3 id="total" aria-live="polite"></h3><?php button('إرسال للمراجعة','send')?></div></form>
     <?php endif?></section>
-<?php }elseif($p==='detail'){
+<?php
+// UC-06 وUC-09 • تفاصيل الفاتورة وقرارات المراجعة وسجل التحصيل.
+}elseif($p==='detail'){
     $s=one("SELECT * FROM sales WHERE id=? AND $orderScope",$id);
     check($s);
     $allow=true;
@@ -124,6 +131,7 @@ if($p==='order'){
 <div class="line"><h1><?=$pages[$p][0]?></h1>
 <?php if(!$sup&&$p==='orders'):?><a class="primary" href="?p=order"><?=icon('plus')?>طلب جديد</a><?php elseif(!$sup&&$p==='collections'):?><a class="primary" href="?p=debts"><?=icon('plus')?>تحصيل من فاتورة</a><?php endif?></div>
 <section class="panel"><?php
+// UC-05 وUC-07 وUC-13 • قائمة الطلبات أو الديون أو التحصيلات بحسب الصفحة والفلاتر.
 $debt=$p==='debts';
 $cashList=$p==='collections';
 $source=$cashList?'receipts':'sales';

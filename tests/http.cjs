@@ -1,14 +1,17 @@
+// اختبارات وصول المستخدمين وسلوك الجلسات عبر HTTP.
 const assert=require('assert/strict');
 const base=process.env.TEST_URL||'http://127.0.0.1:8094/';
 (async()=>{
 for(const username of ['sup01','rep01']){
  let cookie='';
+ // ينفذ طلباً ويحفظ ملف الجلسة ويتحقق من رمز الاستجابة.
  const read=async(p='',fields=null,status=200)=>{
  const response=await fetch(base+p,{redirect:'manual',headers:{cookie},...(fields?{method:'POST',body:new URLSearchParams(fields)}:{})});
  cookie=response.headers.getSetCookie().at(-1)?.split(';')[0]||cookie;
  assert.equal(response.status,status,p);
  return response.text();
  };
+ // يستخرج رمز حماية النموذج من الصفحة.
  const token=t=>t.match(/name="csrf" value="(.*?)"/)[1];
  let html=await read('?p=reports');
  assert(html.includes('class="login"'));

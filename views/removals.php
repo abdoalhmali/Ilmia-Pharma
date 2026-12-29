@@ -1,4 +1,6 @@
 <?php
+// مكوّن حذف العملاء داخل صفحة العملاء.
+// يعرض إجراء طلب الحذف أو سبب منعه لكل عميل.
 function removalControls($c,$balance){
     global $sup;
     if($c['removal_id']){
@@ -13,6 +15,7 @@ function removalControls($c,$balance){
         if($balance!=0)echo '<small>يلزم سداد الدين أولاً</small>';
     }
 }
+// يعرض للمشرف قائمة طلبات الحذف وقرارات المراجعة.
 function removalQueue($team){
     $requests=rows("SELECT d.id,c.id customer,c.name,u.name requester,d.created_at FROM customer_removals d
         JOIN clients c ON c.id=d.customer_id JOIN users u ON u.id=d.requested_by
